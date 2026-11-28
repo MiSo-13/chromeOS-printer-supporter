@@ -34,7 +34,11 @@ jobs:
         shell: bash
         run: |
           VERSION="$(PYTHONPATH=src python -c 'from printer_supporter import __version__; print(__version__)')"
-          test "${GITHUB_REF_NAME}" = "v${VERSION}"
+          echo "Git 태그: ${GITHUB_REF_NAME} / 소스 버전: v${VERSION}"
+          if [[ "${GITHUB_REF_NAME}" != "v${VERSION}" ]]; then
+            echo "::error::태그 ${GITHUB_REF_NAME}와 소스 버전 v${VERSION}이 다릅니다. 버전을 변경한 커밋을 main에 병합한 후 태그를 생성하세요."
+            exit 1
+          fi
 
       - name: Qt 실행 의존성 설치
         run: |
